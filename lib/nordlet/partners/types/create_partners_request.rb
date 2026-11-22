@@ -77,6 +77,8 @@ module Nordlet
         field :is_active, -> { Internal::Types::Boolean }, optional: true, nullable: false, api_name: "isActive"
 
         field :legal_country_class, -> { Nordlet::Partners::Types::CreatePartnersRequestLegalCountryClass }, optional: true, nullable: false, api_name: "legalCountryClass"
+
+        field :identifiers, -> { Internal::Types::Hash[String, String] }, optional: true, nullable: false
       end
     end
   end

@@ -38,6 +38,12 @@ module Nordlet
 
         field :sales_tax_total, -> { String }, optional: false, nullable: false, api_name: "salesTaxTotal"
 
+        field :sales_tax_jurisdiction, -> { String }, optional: false, nullable: true, api_name: "salesTaxJurisdiction"
+
+        field :sales_tax_exemption_id, -> { String }, optional: false, nullable: true, api_name: "salesTaxExemptionId"
+
+        field :delivery_address, -> { Nordlet::Sales::Types::InvoicesReverseSalesResponseDeliveryAddress }, optional: false, nullable: true, api_name: "deliveryAddress"
+
         field :paid_amount, -> { String }, optional: false, nullable: false, api_name: "paidAmount"
 
         field :journal_transaction_id, -> { String }, optional: false, nullable: true, api_name: "journalTransactionId"

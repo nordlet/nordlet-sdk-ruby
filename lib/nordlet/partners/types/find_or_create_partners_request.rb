@@ -78,6 +78,8 @@ module Nordlet
 
         field :legal_country_class, -> { Nordlet::Partners::Types::FindOrCreatePartnersRequestLegalCountryClass }, optional: true, nullable: false, api_name: "legalCountryClass"
 
+        field :identifiers, -> { Internal::Types::Hash[String, String] }, optional: true, nullable: false
+
         field :iban, -> { String }, optional: true, nullable: false
       end
     end

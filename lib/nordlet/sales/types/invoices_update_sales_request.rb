@@ -58,6 +58,10 @@ module Nordlet
 
         field :sales_tax_percent, -> { String }, optional: true, nullable: false, api_name: "salesTaxPercent"
 
+        field :sales_tax_jurisdiction, -> { String }, optional: true, nullable: false, api_name: "salesTaxJurisdiction"
+
+        field :delivery_address, -> { Nordlet::Sales::Types::InvoicesUpdateSalesRequestDeliveryAddress }, optional: true, nullable: false, api_name: "deliveryAddress"
+
         field :lines, -> { Internal::Types::Array[Nordlet::Sales::Types::InvoicesUpdateSalesRequestLinesItem] }, optional: true, nullable: false
       end
     end

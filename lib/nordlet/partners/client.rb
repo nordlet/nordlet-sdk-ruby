@@ -729,6 +729,120 @@ module Nordlet
         end
       end
 
+      # Records a US customer's Streamlined Sales Tax certificate of exemption (SSTGB form F0003) for one of its 24
+      # member states (`state`, such as `US-OH`; 422 for another state and for a company outside the US): the reasons of
+      # section 4 (A to M; `otherReason` explains L), `reasonDetail` for the department, name or number the form asks
+      # with a reason, the business type of section 3 (01 to 20; `otherBusinessType` explains 20), the ID number of
+      # section 5 and the state or country that issued it, `singlePurchaseReference` (section 1: the purchase order
+      # number the certificate is for; unset makes it a blanket certificate), the signer (not needed for an electronic
+      # certificate) and `receivedOn`, the day the seller received it. An invoice or credit note with sales tax for that
+      # state is then charged no sales tax when the certificate covers it: received no later than 90 days after the
+      # issue date, not cancelled by then, for a single purchase only on the document whose `orderNumber` is the
+      # reference, and for a blanket certificate only while purchases under it are no more than 12 months apart.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Partners::Types::SalesTaxExemptionsCreatePartnersRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Partners::Types::SalesTaxExemptionsCreatePartnersResponse]
+      def sales_tax_exemptions_create(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/partners/sales-tax-exemptions/create",
+          body: Nordlet::Partners::Types::SalesTaxExemptionsCreatePartnersRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Partners::Types::SalesTaxExemptionsCreatePartnersResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # Lists the certificates of exemption recorded with `partners/sales-tax-exemptions/create`, of one partner when
+      # `partnerId` is given, by state and the day they were received. Answers 422 for a company outside the US.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Partners::Types::SalesTaxExemptionsListPartnersRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Partners::Types::SalesTaxExemptionsListPartnersResponse]
+      def sales_tax_exemptions_list(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/partners/sales-tax-exemptions/list",
+          body: Nordlet::Partners::Types::SalesTaxExemptionsListPartnersRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Partners::Types::SalesTaxExemptionsListPartnersResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # Records that the customer cancelled a certificate of exemption on `cancelledOn`; documents issued from that day
+      # are charged sales tax again. The certificate is kept for the records. Answers 404 for an unknown or already
+      # cancelled certificate and 422 for a company outside the US.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Partners::Types::SalesTaxExemptionsCancelPartnersRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Partners::Types::SalesTaxExemptionsCancelPartnersResponse]
+      def sales_tax_exemptions_cancel(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/partners/sales-tax-exemptions/cancel",
+          body: Nordlet::Partners::Types::SalesTaxExemptionsCancelPartnersRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Partners::Types::SalesTaxExemptionsCancelPartnersResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
       # Lists the VAT reviews opened by VIES checks of partners' VAT codes, with reason `invalid`, `name_mismatch` or
       # `service_error`; filterable by `partnerId`, `status`, `reason` and `vatCode`, sortable by `createdAt`,
       # `partnerName` (the name of the partner), `vatCode`, `reason`, `details` (the service message for a service
@@ -809,7 +923,8 @@ module Nordlet
       # `code` already used by a live partner of the company is refused with 409. A `vatCode` is checked at once against
       # VIES, or a UK number with HMRC and the result stored on the partner: an invalid number, a VIES name that shares
       # no word with the partner's name, or a VIES failure opens a VAT review (`vat_review.opened`), while a code that
-      # neither service can check is stored unchecked (see `partners/validate-vat`).
+      # neither service can check is stored unchecked (see `partners/validate-vat`). An entry of `identifiers` that is
+      # not a partner identifier of the company's country or does not have its format is refused with 422.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Partners::Types::CreatePartnersRequest]
@@ -917,11 +1032,12 @@ module Nordlet
         end
       end
 
-      # Changes the given fields of a partner; the clearable fields accept null. A new address country re-derives
-      # `legalCountryClass` unless the class is given, and a `code` already used by another live partner of the company
-      # is refused with 409. A changed `vatCode` resets the VIES result and is checked at once as in `partners/create`;
-      # a removed code, or one that neither service can check, resolves the partner's open VAT review as `superseded`
-      # (`vat_review.resolved`).
+      # Changes the given fields of a partner; the clearable fields accept null. `identifiers` replaces the stored set
+      # (null clears it); an entry that is not a partner identifier of the company's country or does not have its format
+      # is refused with 422. A new address country re-derives `legalCountryClass` unless the class is given, and a
+      # `code` already used by another live partner of the company is refused with 409. A changed `vatCode` resets the
+      # VIES result and is checked at once as in `partners/create`; a removed code, or one that neither service can
+      # check, resolves the partner's open VAT review as `superseded` (`vat_review.resolved`).
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Partners::Types::UpdatePartnersRequest]

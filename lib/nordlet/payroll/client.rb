@@ -425,12 +425,16 @@ module Nordlet
       # `socialContributionsAccountCode` among them). Answers 409 when the run is not a draft or the accounting period
       # is locked, 422 when the run has no lines or nothing to post, and emits `payroll_run.approved`. For an Irish
       # company with the automation of the `ie-payroll-withholding` deadline switched on, the month's payroll submission
-      # is sent at once and a failure is added to the run's `warnings`. For a Lithuanian company the unused leave days a
-      # line paid as compensation, recorded per balance year when the run was created, are added to the used days of the
-      # leave balances. For a US company whose filing option `usDepositSchedule` is `semiweekly`, the federal tax
-      # deposit of the run's pay date is added to the calendar (`us-tax-deposit-semiweekly`, the pay date as period),
-      # due on the Wednesday after a Wednesday to Friday payday and the Friday after a Saturday to Tuesday payday, moved
-      # past District of Columbia legal holidays. Undo with `payroll/runs/reverse`, pay with `payroll/payments/export`.
+      # is sent at once and a failure is added to the run's `warnings`; for a UK company with the automation of
+      # `gb-paye-fps` switched on, the Full Payment Submission of the run is sent to HMRC at once (period: the tax month
+      # of the pay date, named by the calendar month in which it starts on the 6th), together with any approved run of
+      # that tax month not yet reported, and a failure is added to the run's `warnings`. For a Lithuanian company the
+      # unused leave days a line paid as compensation, recorded per balance year when the run was created, are added to
+      # the used days of the leave balances. For a US company whose filing option `usDepositSchedule` is `semiweekly`,
+      # the federal tax deposit of the run's pay date is added to the calendar (`us-tax-deposit-semiweekly`, the pay
+      # date as period), due on the Wednesday after a Wednesday to Friday payday and the Friday after a Saturday to
+      # Tuesday payday, moved past District of Columbia legal holidays. Undo with `payroll/runs/reverse`, pay with
+      # `payroll/payments/export`.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Payroll::Types::RunsApprovePayrollRequest]

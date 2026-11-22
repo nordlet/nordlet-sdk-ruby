@@ -17,6 +17,14 @@ module Nordlet
         field :contributions, -> { String }, optional: false, nullable: false
 
         field :employees, -> { Internal::Types::Array[Nordlet::Declarations::Types::UsDeUnemploymentGetDeclarationsResponseEmployeesItem] }, optional: false, nullable: false
+
+        field :uc8, -> { Nordlet::Declarations::Types::UsDeUnemploymentGetDeclarationsResponseUc8 }, optional: false, nullable: false
+
+        field :uc8a, -> { Nordlet::Declarations::Types::UsDeUnemploymentGetDeclarationsResponseUc8A }, optional: false, nullable: false
+
+        field :warnings, -> { Internal::Types::Array[String] }, optional: false, nullable: false
+
+        field :source, -> { String }, optional: false, nullable: false
       end
     end
   end

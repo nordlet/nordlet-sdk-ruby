@@ -84,6 +84,8 @@ module Nordlet
 
         field :legal_country_class, -> { Nordlet::Partners::Types::ListPartnersResponseRowsItemLegalCountryClass }, optional: false, nullable: true, api_name: "legalCountryClass"
 
+        field :identifiers, -> { Internal::Types::Hash[String, String] }, optional: false, nullable: false
+
         field :created_at, -> { String }, optional: false, nullable: false, api_name: "createdAt"
 
         field :updated_at, -> { String }, optional: false, nullable: false, api_name: "updatedAt"
