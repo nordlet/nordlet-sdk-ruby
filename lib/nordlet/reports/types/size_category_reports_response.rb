@@ -10,6 +10,8 @@ module Nordlet
 
         field :category, -> { Nordlet::Reports::Types::SizeCategoryReportsResponseCategory }, optional: false, nullable: false
 
+        field :currency, -> { String }, optional: false, nullable: false
+
         field :thresholds, -> { Internal::Types::Hash[String, Nordlet::Reports::Types::SizeCategoryReportsResponseThresholdsValue] }, optional: false, nullable: false
       end
     end

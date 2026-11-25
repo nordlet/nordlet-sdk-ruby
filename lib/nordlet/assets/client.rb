@@ -187,6 +187,46 @@ module Nordlet
         end
       end
 
+      # Register a fixed asset from a line of a registered purchase invoice that was booked to the asset account of the
+      # group (422 otherwise, and for a credit note, a draft or reversed invoice and a deferred line). The acquisition
+      # date is the invoice's registration date, else its document date. The acquisition cost is what the line booked,
+      # in the company currency (its net amount plus the VAT not deducted), less what earlier assets from the same line
+      # took; `acquisitionCost` takes a part of it instead, for a line that holds several assets (422 above what is
+      # left, 409 when nothing is left). The name defaults to the line description. The asset keeps
+      # `purchaseInvoiceLineId`. Otherwise as `assets/assets/create`.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Assets::Types::AssetsCreateFromPurchaseAssetsRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Assets::Types::AssetsCreateFromPurchaseAssetsResponse]
+      def assets_create_from_purchase(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/assets/assets/create-from-purchase",
+          body: Nordlet::Assets::Types::AssetsCreateFromPurchaseAssetsRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Assets::Types::AssetsCreateFromPurchaseAssetsResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
       # Change an asset that has no posted depreciation yet: group, code, name, dates, cost, salvage value, useful life,
       # notes or documents. Refused with 409 once depreciation is posted or the asset is disposed, and with 422 when the
       # salvage value would reach the acquisition cost; a duplicate code is 409.

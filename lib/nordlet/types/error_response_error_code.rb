@@ -14,6 +14,7 @@ module Nordlet
       IDEMPOTENCY_IN_PROGRESS = "idempotency_in_progress"
       RATE_LIMITED = "rate_limited"
       PAYMENT_REQUIRED = "payment_required"
+      CONFIRMATION_REQUIRED = "confirmation_required"
       INTERNAL = "internal"
     end
   end

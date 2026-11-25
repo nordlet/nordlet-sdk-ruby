@@ -26,6 +26,8 @@ module Nordlet
 
         field :cn_code, -> { String }, optional: true, nullable: false, api_name: "cnCode"
 
+        field :cpa_code, -> { String }, optional: true, nullable: false, api_name: "cpaCode"
+
         field :origin_country, -> { String }, optional: true, nullable: false, api_name: "originCountry"
 
         field :net_mass_kg, -> { String }, optional: true, nullable: false, api_name: "netMassKg"

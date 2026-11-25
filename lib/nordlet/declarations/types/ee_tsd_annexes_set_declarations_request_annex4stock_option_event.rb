@@ -1,0 +1,14 @@
+# frozen_string_literal: true
+
+module Nordlet
+  module Declarations
+    module Types
+      module EeTsdAnnexesSetDeclarationsRequestAnnex4StockOptionEvent
+        extend Nordlet::Internal::Types::Enum
+
+        SALE = "sale"
+        EXERCISE = "exercise"
+      end
+    end
+  end
+end

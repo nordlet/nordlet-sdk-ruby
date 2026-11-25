@@ -19,6 +19,8 @@ module Nordlet
         field :description, -> { String }, optional: true, nullable: false
 
         field :vat_classifier_code, -> { String }, optional: true, nullable: false, api_name: "vatClassifierCode"
+
+        field :save_rule, -> { Nordlet::Bank::Types::TransactionsPostBankRequestSaveRule }, optional: true, nullable: false, api_name: "saveRule"
       end
     end
   end

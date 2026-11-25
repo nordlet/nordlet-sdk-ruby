@@ -33,6 +33,10 @@ module Nordlet
         field :lot_number, -> { String }, optional: true, nullable: false, api_name: "lotNumber"
 
         field :expiry_date, -> { String }, optional: true, nullable: false, api_name: "expiryDate"
+
+        field :deductible_percent, -> { Integer }, optional: true, nullable: false, api_name: "deductiblePercent"
+
+        field :chassis_numbers, -> { Internal::Types::Array[String] }, optional: true, nullable: false, api_name: "chassisNumbers"
       end
     end
   end

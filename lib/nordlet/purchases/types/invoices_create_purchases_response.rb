@@ -58,7 +58,13 @@ module Nordlet
 
         field :einvoice_number, -> { String }, optional: false, nullable: true, api_name: "einvoiceNumber"
 
+        field :payment_reference, -> { String }, optional: false, nullable: true, api_name: "paymentReference"
+
         field :document_ref, -> { String }, optional: false, nullable: true, api_name: "documentRef"
+
+        field :agreement_id, -> { String }, optional: false, nullable: true, api_name: "agreementId"
+
+        field :agreement_period_start, -> { String }, optional: false, nullable: true, api_name: "agreementPeriodStart"
 
         field :created_at, -> { String }, optional: false, nullable: false, api_name: "createdAt"
 

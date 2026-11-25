@@ -30,6 +30,8 @@ module Nordlet
 
         field :vat_exemption_basis, -> { String }, optional: true, nullable: false, api_name: "vatExemptionBasis"
 
+        field :account_code, -> { String }, optional: true, nullable: false, api_name: "accountCode"
+
         field :standalone_selling_price, -> { String }, optional: true, nullable: false, api_name: "standaloneSellingPrice"
 
         field :refund_estimate_percent, -> { String }, optional: true, nullable: false, api_name: "refundEstimatePercent"

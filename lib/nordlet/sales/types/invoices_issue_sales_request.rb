@@ -8,6 +8,8 @@ module Nordlet
 
         field :series, -> { String }, optional: true, nullable: false
 
+        field :number, -> { String }, optional: true, nullable: false
+
         field :issue_date, -> { String }, optional: true, nullable: false, api_name: "issueDate"
 
         field :warehouse_id, -> { String }, optional: true, nullable: false, api_name: "warehouseId"

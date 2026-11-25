@@ -6,7 +6,7 @@ module Nordlet
       module GetPartnersResponseLegalCountryClass
         extend Nordlet::Internal::Types::Enum
 
-        LT = "lt"
+        DOMESTIC = "domestic"
         EU = "eu"
         NON_EU = "non_eu"
       end

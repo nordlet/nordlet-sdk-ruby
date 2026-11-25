@@ -386,8 +386,11 @@ module Nordlet
       # incoming line for a refund, in the company currency and for the same amount (422 otherwise), not yet booked from
       # another line (409); the line is matched as `tax_payment`. VAT is not booked here, because VAT returns are built
       # from documents: a `vatClassifierCode` answers 422, and a fee with VAT is registered as a purchase invoice and
-      # the line matched to it. Answers 409 when the line is already matched or ignored or when the accounting period of
-      # the line date is locked. `bank/transactions/unmatch` reverses the posting.
+      # the line matched to it. With `saveRule` the account and the partner are also kept as a posting rule (see
+      # `bank/posting-rules/create`), which `bank/transactions/suggest-matches` proposes for later lines; each text
+      # given must be in this line's counterparty name or description (422 otherwise). Answers 409 when the line is
+      # already matched or ignored or when the accounting period of the line date is locked. `bank/transactions/unmatch`
+      # reverses the posting.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Bank::Types::TransactionsPostBankRequest]
@@ -577,9 +580,17 @@ module Nordlet
       # routing number and account number gets a Nacha ACH credit file (needs `paymentFileSettings.immediateOrigin` and
       # `companyIdentification`; CCD for a business partner, PPD for a partner that is not one, see `partners/update`
       # `isBusiness`; default `executionDate` today), and an account with an IBAN gets ISO 20022 pain.001.001.03, a SEPA
-      # credit transfer in EUR and a generic pain.001 in other currencies (default `executionDate` today). Every invoice
-      # must be in the currency of the bank account and the partner must have a bank account the format can use (IBAN;
-      # sort code and account number; routing number, account number and `accountType`), 422 otherwise, see
+      # credit transfer in EUR and a generic pain.001 in other currencies (default `executionDate` today); a SEK account
+      # with a Swedish IBAN gets a Swedish domestic pain.001 (needs `paymentFileSettings.bic`; SvcLvl NURG, or MPNS when
+      # the BIC is SEB's ESSESESS; CtgyPurp SUPP; ChrgBr SHAR; `paymentFileSettings.initiatingPartyBankId` is written as
+      # the initiating party's bank id), in which a partner may also be paid on a Bankgiro number (`bankCode` 9900 and
+      # the 7 or 8 digit number as `bankAccountNumber`) or a PlusGiro number (`bankCode` 9960 and 2 to 8 digits); the
+      # invoice's `paymentReference` goes as a structured reference (SCOR) when it is an OCR number paid to a Bankgiro
+      # or PlusGiro number (at most 25 digits with a modulus 10 check digit) or an RF creditor reference paid to an
+      # account (ISO 11649, issuer ISO; as text when the bank is Nordea, which does not take it yet), 422 when its check
+      # digits are wrong, and any other reference goes as the unstructured text in place of the invoice number. Every
+      # invoice must be in the currency of the bank account and the partner must have a bank account the format can use
+      # (IBAN; sort code and account number; routing number, account number and `accountType`), 422 otherwise, see
       # `partners/bank-accounts/create`; an invoice that is already paid answers 409. The file is returned in `content`,
       # with `format`, `fileName` and `contentType`; nothing is posted or marked paid.
       #
@@ -972,6 +983,111 @@ module Nordlet
         end
       end
 
+      # Keep a posting rule: a new bank line whose counterparty name contains `counterpartyContains` and whose
+      # description contains `descriptionContains` (case-insensitive; a text not given is not checked, at least one is
+      # required, 422 otherwise) is proposed for `accountCode` and `partnerId` in `bank/transactions/suggest-matches`.
+      # Nothing is posted until `bank/transactions/post` is called. `accountCode` must be a postable account (422).
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Bank::Types::PostingRulesCreateBankRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Bank::Types::PostingRulesCreateBankResponse]
+      def posting_rules_create(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/bank/posting-rules/create",
+          body: Nordlet::Bank::Types::PostingRulesCreateBankRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Bank::Types::PostingRulesCreateBankResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # List the posting rules of the company, newest first.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Bank::Types::PostingRulesListBankRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Bank::Types::PostingRulesListBankResponse]
+      def posting_rules_list(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/bank/posting-rules/list",
+          body: Nordlet::Bank::Types::PostingRulesListBankRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Bank::Types::PostingRulesListBankResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # Delete a posting rule. Lines already posted are not changed.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Bank::Types::PostingRulesDeleteBankRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Bank::Types::PostingRulesDeleteBankResponse]
+      def posting_rules_delete(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/bank/posting-rules/delete",
+          body: Nordlet::Bank::Types::PostingRulesDeleteBankRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Bank::Types::PostingRulesDeleteBankResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
       # Record a direct debit mandate a partner has signed, with the signature date. Schemes: `CORE` and `B2B` are SEPA
       # mandates on the debtor's IBAN (and BIC), recurrent or one-off; `BACS` is a UK Direct Debit Instruction on a
       # 6-digit sort code (`bankCode`) and an 8-digit account number, recurrent only, lodged with AUDDIS through
@@ -1293,7 +1409,12 @@ module Nordlet
       # documents with any remaining balance, also one below the payment, scored by an equal remaining balance, the
       # document number or payroll period in the payment description and a counterparty IBAN or name matching the
       # partner or an employee on the run; the best `limit` come back with their reasons; a candidate with no matching
-      # reason (score 0) is left out. A transaction that is already matched answers 409.
+      # reason (score 0) is left out. `allocations` names two or more invoices or credit notes in the currency of the
+      # payment whose numbers all stand as whole words in the payment description and whose remaining balances add up to
+      # the payment, each with its remaining balance, ready for `bank/transactions/match-many`; otherwise it is null.
+      # `postingRules` lists the posting rules (`bank/posting-rules/create`) whose texts the counterparty name and
+      # description of the line contain, newest first, each with its account and partner for `bank/transactions/post`. A
+      # transaction that is already matched answers 409.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Bank::Types::TransactionsSuggestMatchesBankRequest]

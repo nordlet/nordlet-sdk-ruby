@@ -367,6 +367,121 @@ module Nordlet
         end
       end
 
+      # The schedule of the supplier invoices an agreement with a `billingPeriod` leads you to expect, such as a lease:
+      # each period from `startDate` up to `to` (default today), on the grid of `agreements/agreements/generate-invoice`
+      # (prorated by days when cut by `endDate`, an `autoRenew` agreement continuing by whole terms), with
+      # `expectedNet`, the sum of quantity times unit price of the agreement items, else `value`, times the prorated
+      # share, rounded to the cent (null when an item has no unit price or the agreement has neither), and the purchase
+      # invoices registered for the period: those created or updated with this `agreementId` and the period's
+      # `periodStart` as `agreementPeriodStart`. A period without one is `missing`. Answers 404 for an unknown agreement
+      # and 422 when it has no `billingPeriod`.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Agreements::Types::AgreementsExpectedInvoicesAgreementsRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Agreements::Types::AgreementsExpectedInvoicesAgreementsResponse]
+      def agreements_expected_invoices(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/agreements/agreements/expected-invoices",
+          body: Nordlet::Agreements::Types::AgreementsExpectedInvoicesAgreementsRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Agreements::Types::AgreementsExpectedInvoicesAgreementsResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # Keep the repayment schedule of a loan or lease agreement as the lender or lessor gives it: one row per
+      # instalment with its `dueDate`, the `principal` it repays and the `interest` it pays. The rows replace the
+      # agreement's earlier schedule; an empty list removes it. Nordlet does not compute instalments, because the
+      # interest rate, day count and rounding are the lender's. Answers 404 for an unknown agreement and 422 when two
+      # rows have the same `dueDate`.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Agreements::Types::AgreementsPaymentScheduleSetAgreementsRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Agreements::Types::AgreementsPaymentScheduleSetAgreementsResponse]
+      def agreements_payment_schedule_set(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/agreements/agreements/payment-schedule/set",
+          body: Nordlet::Agreements::Types::AgreementsPaymentScheduleSetAgreementsRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Agreements::Types::AgreementsPaymentScheduleSetAgreementsResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # The repayment schedule kept with `agreements/agreements/payment-schedule/set`, by due date, with each
+      # instalment's total and, when the agreement has a `value` (the amount lent or financed), the principal
+      # outstanding after it. Answers 404 for an unknown agreement.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Agreements::Types::AgreementsPaymentScheduleGetAgreementsRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Agreements::Types::AgreementsPaymentScheduleGetAgreementsResponse]
+      def agreements_payment_schedule_get(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/agreements/agreements/payment-schedule/get",
+          body: Nordlet::Agreements::Types::AgreementsPaymentScheduleGetAgreementsRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Agreements::Types::AgreementsPaymentScheduleGetAgreementsResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
       # Generate the invoices due up to `asOfDate` (default today) for every active agreement of the company that has a
       # partner and a billing period, one invoice per period and at most 60 per agreement in one run, in the same way as
       # `agreements/agreements/generate-invoice`. An agreement that is fully billed and whose `endDate` has passed is

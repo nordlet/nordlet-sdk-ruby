@@ -28,6 +28,8 @@ module Nordlet
 
         field :print_series, -> { Internal::Types::Boolean }, optional: false, nullable: false, api_name: "printSeries"
 
+        field :suffix, -> { String }, optional: false, nullable: false
+
         field :is_default, -> { Internal::Types::Boolean }, optional: false, nullable: false, api_name: "isDefault"
 
         field :is_active, -> { Internal::Types::Boolean }, optional: false, nullable: false, api_name: "isActive"

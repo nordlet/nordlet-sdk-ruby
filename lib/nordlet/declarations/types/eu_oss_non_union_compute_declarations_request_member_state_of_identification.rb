@@ -1,0 +1,39 @@
+# frozen_string_literal: true
+
+module Nordlet
+  module Declarations
+    module Types
+      module EuOssNonUnionComputeDeclarationsRequestMemberStateOfIdentification
+        extend Nordlet::Internal::Types::Enum
+
+        AT = "AT"
+        BE = "BE"
+        BG = "BG"
+        CY = "CY"
+        CZ = "CZ"
+        DE = "DE"
+        DK = "DK"
+        EE = "EE"
+        ES = "ES"
+        FI = "FI"
+        FR = "FR"
+        GR = "GR"
+        HR = "HR"
+        HU = "HU"
+        IE = "IE"
+        IT = "IT"
+        LT = "LT"
+        LU = "LU"
+        LV = "LV"
+        MT = "MT"
+        NL = "NL"
+        PL = "PL"
+        PT = "PT"
+        RO = "RO"
+        SE = "SE"
+        SI = "SI"
+        SK = "SK"
+      end
+    end
+  end
+end

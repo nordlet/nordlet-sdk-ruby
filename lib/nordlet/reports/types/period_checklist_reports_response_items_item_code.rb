@@ -15,6 +15,9 @@ module Nordlet
         PAYROLL_RUNS_NOT_APPROVED = "payroll_runs_not_approved"
         OPEN_FX_RECEIVABLES = "open_fx_receivables"
         OPEN_FX_PAYABLES = "open_fx_payables"
+        BANK_LEDGER_DIFFERS_FROM_STATEMENT = "bank_ledger_differs_from_statement"
+        VAT_OUTSIDE_RETURNS = "vat_outside_returns"
+        FILING_SETTINGS_MISSING = "filing_settings_missing"
       end
     end
   end

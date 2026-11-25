@@ -272,7 +272,9 @@ module Nordlet
       # unless `grossOverrides` sets it; the per diems of approved business trips ending in the period are added untaxed
       # and the trips linked to the run; for a Lithuanian company the car benefit in kind (`includeNatura`) and the
       # compensation for unused leave of a contract ending in the period are added. The timesheets count only when every
-      # month the period touches has one. With `lines`, only the given employees are computed with their gross,
+      # month the period touches has one. `warnings` names an employee whose `sick` days on working days reduced the
+      # salary (no employer sick pay is computed; add it to the line's additions) and an employee whose timesheet has no
+      # paid day, so that the salary is 0. With `lines`, only the given employees are computed with their gross,
       # additions and deductions, and the per diems of their approved, unlinked business trips ending in the period are
       # added untaxed and the trips linked to the run; a taxable addition may carry a `paymentType` from
       # `payroll/payment-types/list` and `hours`. Answers 422 when the country has no engine or its engine does not

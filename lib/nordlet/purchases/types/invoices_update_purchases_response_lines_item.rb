@@ -26,6 +26,8 @@ module Nordlet
 
         field :vat_classifier_code, -> { String }, optional: false, nullable: true, api_name: "vatClassifierCode"
 
+        field :deductible_percent, -> { Integer }, optional: false, nullable: true, api_name: "deductiblePercent"
+
         field :cost_center_id, -> { String }, optional: false, nullable: true, api_name: "costCenterId"
 
         field :project_id, -> { String }, optional: false, nullable: true, api_name: "projectId"
@@ -39,6 +41,8 @@ module Nordlet
         field :lot_number, -> { String }, optional: false, nullable: true, api_name: "lotNumber"
 
         field :expiry_date, -> { String }, optional: false, nullable: true, api_name: "expiryDate"
+
+        field :chassis_numbers, -> { Internal::Types::Array[String] }, optional: false, nullable: true, api_name: "chassisNumbers"
 
         field :line_net, -> { String }, optional: false, nullable: false, api_name: "lineNet"
 

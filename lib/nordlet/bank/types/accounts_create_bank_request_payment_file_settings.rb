@@ -21,6 +21,10 @@ module Nordlet
         field :company_name, -> { String }, optional: true, nullable: false, api_name: "companyName"
 
         field :company_discretionary_data, -> { String }, optional: true, nullable: false, api_name: "companyDiscretionaryData"
+
+        field :bic, -> { String }, optional: true, nullable: false
+
+        field :initiating_party_bank_id, -> { String }, optional: true, nullable: false, api_name: "initiatingPartyBankId"
       end
     end
   end

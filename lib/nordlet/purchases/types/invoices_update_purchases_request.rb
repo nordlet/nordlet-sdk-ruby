@@ -32,6 +32,12 @@ module Nordlet
 
         field :einvoice_number, -> { String }, optional: true, nullable: false, api_name: "einvoiceNumber"
 
+        field :payment_reference, -> { String }, optional: true, nullable: false, api_name: "paymentReference"
+
+        field :agreement_id, -> { String }, optional: true, nullable: false, api_name: "agreementId"
+
+        field :agreement_period_start, -> { String }, optional: true, nullable: false, api_name: "agreementPeriodStart"
+
         field :lines, -> { Internal::Types::Array[Nordlet::Purchases::Types::InvoicesUpdatePurchasesRequestLinesItem] }, optional: true, nullable: false
 
         field :net_total, -> { String }, optional: true, nullable: false, api_name: "netTotal"

@@ -46,6 +46,8 @@ module Nordlet
 
         field :paid_amount, -> { String }, optional: false, nullable: false, api_name: "paidAmount"
 
+        field :advance_vat_on_payment, -> { Internal::Types::Boolean }, optional: false, nullable: false, api_name: "advanceVatOnPayment"
+
         field :journal_transaction_id, -> { String }, optional: false, nullable: true, api_name: "journalTransactionId"
 
         field :reversed_at, -> { String }, optional: false, nullable: true, api_name: "reversedAt"

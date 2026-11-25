@@ -10,6 +10,7 @@ module Nordlet
         SALES_REVENUE_PRODUCTS = "sales.revenueProducts"
         SALES_REVENUE_SERVICES = "sales.revenueServices"
         SALES_VAT_PAYABLE = "sales.vatPayable"
+        SALES_OSS_VAT_PAYABLE = "sales.ossVatPayable"
         SALES_ADVANCES_RECEIVED = "sales.advancesReceived"
         PURCHASES_PAYABLES = "purchases.payables"
         PURCHASES_ADVANCES_PAID = "purchases.advancesPaid"
