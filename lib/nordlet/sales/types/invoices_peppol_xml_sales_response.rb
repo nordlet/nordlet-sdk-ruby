@@ -10,6 +10,8 @@ module Nordlet
 
         field :data, -> { String }, optional: false, nullable: false
 
+        field :sha256, -> { String }, optional: false, nullable: false
+
         field :sender_id, -> { String }, optional: false, nullable: false, api_name: "senderId"
 
         field :receiver_id, -> { String }, optional: false, nullable: false, api_name: "receiverId"
