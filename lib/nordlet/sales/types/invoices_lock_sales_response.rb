@@ -94,6 +94,8 @@ module Nordlet
 
         field :order_number, -> { String }, optional: false, nullable: true, api_name: "orderNumber"
 
+        field :advance_order, -> { Nordlet::Sales::Types::InvoicesLockSalesResponseAdvanceOrder }, optional: false, nullable: true, api_name: "advanceOrder"
+
         field :issued_by_name, -> { String }, optional: false, nullable: true, api_name: "issuedByName"
 
         field :issued_by_title, -> { String }, optional: false, nullable: true, api_name: "issuedByTitle"

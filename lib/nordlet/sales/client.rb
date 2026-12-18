@@ -12,11 +12,13 @@ module Nordlet
 
       # Create a draft sale document - an invoice, credit note, proforma or advance invoice (`type`) - with its lines;
       # the totals are computed from the lines and `discountPercent`, and the number is assigned by
-      # `sales/invoices/issue`. Answers 422 when a credit note credits a proforma, another credit note or a document
-      # that is not issued, when the credited document has another partner or currency, when an OSS or IOSS document has
-      # no EU `vatCountryCode`, when the lines carry VAT but the company is not a VAT payer or the VAT scheme charges
-      # none, or when the operation type or document series is for another document type. `warnings` lists what does not
-      # refuse the document but needs a look, each with a `fix` naming the call or field that resolves it:
+      # `sales/invoices/issue`. `advanceOrder` (advance invoices only, 400 on another type) holds the order or contract
+      # the advance is paid for, as lines with their net and VAT amounts; the KSeF file of a Polish advance invoice
+      # needs it. Answers 422 when a credit note credits a proforma, another credit note or a document that is not
+      # issued, when the credited document has another partner or currency, when an OSS or IOSS document has no EU
+      # `vatCountryCode`, when the lines carry VAT but the company is not a VAT payer or the VAT scheme charges none, or
+      # when the operation type or document series is for another document type. `warnings` lists what does not refuse
+      # the document but needs a look, each with a `fix` naming the call or field that resolves it:
       # `partner_vat_invalid` (the VAT number of the partner failed its VIES check), `vat_type_not_valid_on_date` (a
       # line VAT type is not valid on the issue date, else today), `vat_type_domestic_for_eu_partner` (a domestic VAT
       # type for a partner VAT-registered in another EU country), `vat_type_intra_eu_for_domestic_partner` (an intra-EU
@@ -92,7 +94,9 @@ module Nordlet
 
       # Render a sale document, draft or issued, as a PDF returned base64-encoded. The document's own `locale` wins over
       # the requested one. When the company has a payment link template and the document is issued and not paid, the PDF
-      # carries the payment link.
+      # carries the payment link. An invoice of a Polish company that was sent to KSeF carries the KSeF verification QR
+      # code with its KSeF number, or with the word OFFLINE while it has none, and an invoice issued in an offline mode
+      # also the certificate QR code when the KSeF settings hold a certificate of type Offline.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Sales::Types::InvoicesPdfSalesRequest]
@@ -326,7 +330,12 @@ module Nordlet
       # Veri*Factu (ES), Factur-X (FR), myDATA (GR), Fiskalizacija (HR), NAV Online Számla (HU), FatturaPA (IT), KSeF
       # FA(3) (PL), AT comunicação de faturas (PT) or UBL CIUS-RO (RO). Review the warnings - data the invoice does not
       # carry is flagged, never invented. For XRechnung, answers 422 naming what the BR-DE rules need and the company or
-      # invoice lacks; a customer whose Peppol ID has scheme 0204 gets its Leitweg-ID as the buyer reference.
+      # invoice lacks; a customer whose Peppol ID has scheme 0204 gets its Leitweg-ID as the buyer reference. For KSeF
+      # an advance invoice is rendered as ZAL with its `advanceOrder`, an invoice with applied advances as ROZ with the
+      # totals left after them and the KSeF numbers of the advance invoices, and a credit note as KOR with the KSeF
+      # number of the corrected invoice when it has one; answers 422 for an advance invoice without `advanceOrder`, the
+      # correction of an advance invoice or of an invoice settled with advances, an IOSS sale, an exempt line without
+      # `vatExemptionBasis`, and a seller without an address.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Sales::Types::InvoicesEinvoiceXMLSalesRequest]
@@ -404,7 +413,14 @@ module Nordlet
       # compliance settings. With transport=direct the request talks to the tax authority itself - SdICoop over 2-way
       # TLS for Italy, a KSeF session for Poland, ANAF SPV OAuth for Romania - and returns the national number as soon
       # as the channel assigns one. With transport=bridge the payload goes to the configured bridge endpoint (an
-      # accredited intermediary or connector) instead.
+      # accredited intermediary or connector) instead. With `sendOnIssue` `yes` in the KSeF settings this call is not
+      # needed: the invoice is sent when it is issued (`einvoiceStatus` `queued` until then), several waiting invoices
+      # of a company as one KSeF batch session. A KSeF file that could not be delivered, or that KSeF answers it did not
+      # process, is kept (`einvoiceStatus` `failed`) and the same file is sent again on a later scheduled run as an
+      # invoice issued in an offline mode; a rejected offline invoice is sent again as a technical correction; a
+      # duplicate counts as accepted only when KSeF holds the same file. Emits `sale_invoice.einvoice_sent`, and
+      # `sale_invoice.einvoice_accepted`, `sale_invoice.einvoice_rejected` or `sale_invoice.einvoice_failed` when the
+      # outcome is known.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Sales::Types::InvoicesEinvoiceSendSalesRequest]
@@ -440,7 +456,9 @@ module Nordlet
 
       # Ask the national e-invoicing channel what happened to an invoice that was already sent, and store the answer.
       # Italy, Poland and Romania return the outcome only on request - none of them calls back - so this is the way the
-      # national number and any rejection reason reach the invoice.
+      # national number and any rejection reason reach the invoice. The same check runs on a schedule for every sent
+      # document; a changed outcome emits `sale_invoice.einvoice_accepted`, `sale_invoice.einvoice_rejected` or
+      # `sale_invoice.einvoice_failed`.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Sales::Types::InvoicesEinvoiceStatusSalesRequest]
@@ -478,9 +496,10 @@ module Nordlet
       # `discountPercent` recomputes the existing lines, and `salesTaxPercent` (US companies, invoices and credit notes
       # only, null removes it) recomputes the sales tax and the total; `salesTaxJurisdiction` is resolved again as in
       # `sales/invoices/create` when the partner, the delivery address, the percent or the jurisdiction changes;
-      # `deliveryAddress` null removes it. Answers 409 when the document is issued or locked, and 422 under the checks
-      # of `sales/invoices/create` (the credited document's partner and currency, the OSS and IOSS country, VAT on the
-      # lines, the operation type and document series).
+      # `deliveryAddress` null removes it; `advanceOrder` (advance invoices only, 422 on another type) null removes it.
+      # Answers 409 when the document is issued or locked, and 422 under the checks of `sales/invoices/create` (the
+      # credited document's partner and currency, the OSS and IOSS country, VAT on the lines, the operation type and
+      # document series).
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Sales::Types::InvoicesUpdateSalesRequest]
@@ -558,7 +577,10 @@ module Nordlet
       # the series' warehouse) takes the sold goods of an invoice out of stock, the first-expiring lot first (lots
       # without an expiry date after those with one, then the oldest layers first), leaving out expired lots, with a
       # cost of goods sold entry; `returnToStock` puts them back for a credit note that credits an invoice. A credit
-      # note is set against the unpaid balance of the credited document. An advance invoice whose VAT is due when it is
+      # note is set against the unpaid balance of the credited document. In a company whose KSeF settings have
+      # `sendOnIssue` `yes`, an invoice, credit note or advance invoice is queued for KSeF (`einvoiceStatus` `queued`)
+      # and sent once the issue is stored; an invoice for a customer with paid advance invoices that are not applied is
+      # not queued, and `warnings` carries `einvoice_held_for_advances`. An advance invoice whose VAT is due when it is
       # paid (`advanceVatOnPayment`: the VAT country is AT, BG, CZ, DE, EE, ES, FI, FR, HR, HU, LT, LV, PL, SE, SI or
       # SK, or BE, IE, LU or NL with a customer who is not a business) posts no VAT at issue: each payment posts and
       # declares the VAT of the part paid, and a credit note takes back only VAT already declared. Emits
@@ -864,10 +886,11 @@ module Nordlet
       # Apply a fully paid advance invoice to an issued invoice of the same partner: posts the settlement journal entry
       # dated `date` (default today), with the applied amount's share of the advance VAT, and records the amount as a
       # payment of the invoice. `amount` defaults to the smaller of the unapplied advance and the invoice's unpaid
-      # balance. Emits `sale_invoice.paid` when the invoice becomes fully paid. Answers 409 when the advance is not
-      # fully paid, is already applied or credited, when the invoice has nothing left to pay, or when `amount` exceeds
-      # the unapplied advance or the unpaid balance; 422 when the advance is not in the company's base currency or the
-      # two documents differ in currency.
+      # balance. Emits `sale_invoice.paid` when the invoice becomes fully paid. An invoice that was held back from KSeF
+      # for its unapplied advances is queued for sending. Answers 409 when the advance is not fully paid, is already
+      # applied or credited, when the invoice has nothing left to pay, or when `amount` exceeds the unapplied advance or
+      # the unpaid balance; 422 when the advance is not in the company's base currency or the two documents differ in
+      # currency.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Sales::Types::InvoicesApplyAdvanceSalesRequest]

@@ -10,9 +10,9 @@ module Nordlet
         @client = client
       end
 
-      # Parse a capture received over Peppol from its stored document again and replace its draft (supplier, totals,
-      # lines, matched partner). Refused with 422 for a capture that was not received over Peppol and with 409 once the
-      # capture is linked to a purchase invoice.
+      # Parse a capture received over Peppol or from KSeF from its stored document again and replace its draft
+      # (supplier, totals, lines, matched partner). Refused with 422 for a capture that was received neither over Peppol
+      # nor from KSeF and with 409 once the capture is linked to a purchase invoice.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Capture::Types::DocumentsExtractCaptureRequest]
@@ -46,7 +46,8 @@ module Nordlet
         end
       end
 
-      # Return one document received over Peppol (a capture) with its draft: supplier, dates, totals and lines.
+      # Return one document received over Peppol or from KSeF (a capture) with its draft: supplier, dates, totals and
+      # lines.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Capture::Types::DocumentsGetCaptureRequest]
@@ -80,8 +81,8 @@ module Nordlet
         end
       end
 
-      # List the documents received over Peppol (captures) with their drafts. Filterable by `status`, `matchedPartnerId`
-      # and `purchaseInvoiceId`; sortable by `createdAt` and `updatedAt`.
+      # List the documents received over Peppol or from KSeF (captures) with their drafts. Filterable by `status`,
+      # `matchedPartnerId` and `purchaseInvoiceId`; sortable by `createdAt` and `updatedAt`.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Capture::Types::DocumentsListCaptureRequest]
@@ -153,6 +154,8 @@ module Nordlet
       # `oppositeLines` and are saved as a second document of the opposite type for the same supplier: a purchase credit
       # note against the new invoice, or a purchase invoice next to the new credit note. It is numbered
       # `oppositeDocumentNumber`, by default the document number followed by "-CR" (credit note) or "-INV" (invoice).
+      # The purchase invoice made from a capture received from KSeF carries the KSeF number as its national e-invoice
+      # number.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Capture::Types::DocumentsConfirmCaptureRequest]

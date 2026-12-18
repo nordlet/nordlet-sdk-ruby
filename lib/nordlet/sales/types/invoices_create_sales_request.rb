@@ -70,6 +70,8 @@ module Nordlet
 
         field :delivery_address, -> { Nordlet::Sales::Types::InvoicesCreateSalesRequestDeliveryAddress }, optional: true, nullable: false, api_name: "deliveryAddress"
 
+        field :advance_order, -> { Nordlet::Sales::Types::InvoicesCreateSalesRequestAdvanceOrder }, optional: true, nullable: false, api_name: "advanceOrder"
+
         field :lines, -> { Internal::Types::Array[Nordlet::Sales::Types::InvoicesCreateSalesRequestLinesItem] }, optional: false, nullable: false
       end
     end

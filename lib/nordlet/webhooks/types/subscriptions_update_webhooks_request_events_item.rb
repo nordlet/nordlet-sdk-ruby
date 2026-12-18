@@ -8,6 +8,7 @@ module Nordlet
 
         AGREEMENT_INVOICE_GENERATED = "agreement.invoice_generated"
         BANK_FEED_SYNCED = "bank_feed.synced"
+        DOCUMENT_CAPTURE_KSEF_RECEIVED = "document_capture.ksef_received"
         DOCUMENT_CAPTURE_PEPPOL_RECEIVED = "document_capture.peppol_received"
         FILING_FAILED = "filing.failed"
         FILING_REJECTED = "filing.rejected"
@@ -36,6 +37,9 @@ module Nordlet
         REPORT_FAILED = "report.failed"
         REVENUE_RECOGNITION_MODIFIED = "revenue_recognition.modified"
         REVENUE_RECOGNITION_POSTED = "revenue_recognition.posted"
+        SALE_INVOICE_EINVOICE_ACCEPTED = "sale_invoice.einvoice_accepted"
+        SALE_INVOICE_EINVOICE_FAILED = "sale_invoice.einvoice_failed"
+        SALE_INVOICE_EINVOICE_REJECTED = "sale_invoice.einvoice_rejected"
         SALE_INVOICE_EINVOICE_SENT = "sale_invoice.einvoice_sent"
         SALE_INVOICE_ISSUED = "sale_invoice.issued"
         SALE_INVOICE_PAID = "sale_invoice.paid"

@@ -1048,8 +1048,9 @@ module Nordlet
       end
 
       # Generate the Polish JPK_V7M(3) file (VAT declaration with evidence) for a month, per the MF schema in force
-      # since February 2026. Amounts must already be in PLN; rows are marked BFK until a KSeF integration supplies
-      # invoice numbers. Review the warnings before submitting via e-dokumenty.mf.gov.pl.
+      # since February 2026. Amounts must already be in PLN; a row carries the KSeF number stored on its invoice
+      # (NrKSeF) and is marked BFK when the invoice has none. Review the warnings before submitting via
+      # e-dokumenty.mf.gov.pl.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Declarations::Types::PlJpkV7MGenerateDeclarationsRequest]
@@ -1225,6 +1226,48 @@ module Nordlet
         code = response.code.to_i
         if code.between?(200, 299)
           Nordlet::Declarations::Types::PlKsefReceivedFetchDeclarationsResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # Run one step of the download of the invoices KSeF holds for this company as the buyer: a finished export package
+      # is read and each invoice in it is stored as a capture (`capture/documents/list`, provider `ksef`) with its draft
+      # and the matched supplier, or its KSeF number is written onto the registered purchase invoice of the same
+      # supplier and document number; then the next export is started from where the last one ended. `state` is
+      # `started` or `pending` while KSeF builds the package (call again later) and `done` when a package was read. The
+      # same step runs on a schedule for every company whose KSeF settings use the direct transport. The first run
+      # starts at the moment it runs; `from` starts the download at an earlier moment, at most 100 days back. Emits
+      # `document_capture.ksef_received` for each stored invoice. Answers 422 when KSeF is not set up with the direct
+      # transport.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Declarations::Types::PlKsefReceivedSyncDeclarationsRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Declarations::Types::PlKsefReceivedSyncDeclarationsResponse]
+      def pl_ksef_received_sync(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/declarations/pl/ksef/received/sync",
+          body: Nordlet::Declarations::Types::PlKsefReceivedSyncDeclarationsRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Declarations::Types::PlKsefReceivedSyncDeclarationsResponse.load(response.body)
         else
           error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
           raise error_class.new(response.body, code: code)

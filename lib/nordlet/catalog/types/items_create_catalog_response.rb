@@ -74,6 +74,8 @@ module Nordlet
 
         field :is_returnable, -> { Internal::Types::Boolean }, optional: false, nullable: false, api_name: "isReturnable"
 
+        field :pl_annex15, -> { Internal::Types::Boolean }, optional: false, nullable: false, api_name: "plAnnex15"
+
         field :comment_required, -> { Internal::Types::Boolean }, optional: false, nullable: false, api_name: "commentRequired"
 
         field :price_from, -> { String }, optional: false, nullable: true, api_name: "priceFrom"
