@@ -271,9 +271,10 @@ module Nordlet
       end
 
       # Start the free sandbox plan of the caller's `app` billing account: one sandbox company, free for 14 days from
-      # now, without a payment. A free sandbox that is already running keeps its end date. After `trialEndsAt` the
-      # sandbox company answers 402 until a paid plan is chosen. Answers 409 on the `invoice` site, when a paid plan is
-      # already active, and when the free sandbox of this account has already ended.
+      # now, without a payment; calls made with an API key or through MCP answer 402 while the account has no credits. A
+      # free sandbox that is already running keeps its end date. After `trialEndsAt` the sandbox company answers 402
+      # until a paid plan is chosen. Answers 409 on the `invoice` site, when a paid plan is already active, and when the
+      # free sandbox of this account has already ended.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Billing::Types::FreeSandboxStartBillingRequest]
