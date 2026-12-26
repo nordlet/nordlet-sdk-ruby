@@ -14,6 +14,14 @@ module Nordlet
 
         field :referral_code, -> { String }, optional: true, nullable: false, api_name: "referralCode"
 
+        field :promo_code, -> { String }, optional: true, nullable: false, api_name: "promoCode"
+
+        field :utm_source, -> { String }, optional: true, nullable: false, api_name: "utmSource"
+
+        field :utm_medium, -> { String }, optional: true, nullable: false, api_name: "utmMedium"
+
+        field :utm_campaign, -> { String }, optional: true, nullable: false, api_name: "utmCampaign"
+
         field :app, -> { Nordlet::Account::Types::LoginLinkRequestAccountRequestApp }, optional: true, nullable: false
       end
     end

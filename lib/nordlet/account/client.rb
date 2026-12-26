@@ -15,8 +15,8 @@ module Nordlet
       # call answers `sent` without sending another; after five links for the address within an hour it answers 429;
       # otherwise the earlier unused sign-in links for the address stop working. `locale` sets the language of the
       # e-mail and of the link; `app` set to `invoice` makes the link open the invoice app instead of the Nordlet app;
-      # `acceptTerms`, `acceptDpa` and `referralCode` are stored with the link and used when the address has no account
-      # yet.
+      # `acceptTerms`, `acceptDpa`, `referralCode`, `promoCode`, `utmSource`, `utmMedium` and `utmCampaign` are stored
+      # with the link and used when the address has no account yet.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Account::Types::LoginLinkRequestAccountRequest]
@@ -1549,6 +1549,42 @@ module Nordlet
         end
       end
 
+      # Record product feedback, bug reports or workflow friction from the signed-in user, an API client or an MCP
+      # assistant. Optionally names the `operation` where the issue happened; when a company is selected, its id is
+      # stored with the report.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Account::Types::FeedbackSubmitAccountRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Account::Types::FeedbackSubmitAccountResponse]
+      def feedback_submit(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/account/feedback/submit",
+          body: Nordlet::Account::Types::FeedbackSubmitAccountRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Account::Types::FeedbackSubmitAccountResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
       # Check an OAuth authorization request of an app that wants to connect to Nordlet (such as Claude) and return the
       # name the app registered, the address the signed-in person is sent back to and the scopes asked for. Refused with
       # 422 when the request is invalid: unknown app, redirect address not registered for it, no PKCE (S256), unknown
@@ -1653,6 +1689,40 @@ module Nordlet
         code = response.code.to_i
         if code.between?(200, 299)
           Nordlet::Account::Types::OauthAuthorizeDenyAccountResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # Return which social sign-in providers (Google and GitHub) are configured on this server.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Account::Types::OauthProvidersAccountRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Account::Types::OauthProvidersAccountResponse]
+      def oauth_providers(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/account/oauth/providers",
+          body: Nordlet::Account::Types::OauthProvidersAccountRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Account::Types::OauthProvidersAccountResponse.load(response.body)
         else
           error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
           raise error_class.new(response.body, code: code)

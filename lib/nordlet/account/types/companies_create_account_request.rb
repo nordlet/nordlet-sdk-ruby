@@ -86,6 +86,8 @@ module Nordlet
 
         field :is_sandbox, -> { Internal::Types::Boolean }, optional: true, nullable: false, api_name: "isSandbox"
 
+        field :seed_sample_data, -> { Internal::Types::Boolean }, optional: true, nullable: false, api_name: "seedSampleData"
+
         field :cash_basis, -> { Internal::Types::Boolean }, optional: true, nullable: false, api_name: "cashBasis"
       end
     end

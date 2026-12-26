@@ -8,6 +8,8 @@ module Nordlet
 
         field :plan, -> { Nordlet::Billing::Types::FlatRateCreateBillingRequestPlan }, optional: true, nullable: false
 
+        field :interval, -> { Nordlet::Billing::Types::FlatRateCreateBillingRequestInterval }, optional: true, nullable: false
+
         field :convert_company_id, -> { String }, optional: true, nullable: false, api_name: "convertCompanyId"
       end
     end
