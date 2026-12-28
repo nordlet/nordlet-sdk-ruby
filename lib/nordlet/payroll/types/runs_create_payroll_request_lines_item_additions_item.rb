@@ -13,6 +13,10 @@ module Nordlet
         field :payment_type, -> { String }, optional: true, nullable: false, api_name: "paymentType"
 
         field :hours, -> { String }, optional: true, nullable: false
+
+        field :period_from, -> { String }, optional: true, nullable: false, api_name: "periodFrom"
+
+        field :period_to, -> { String }, optional: true, nullable: false, api_name: "periodTo"
       end
     end
   end

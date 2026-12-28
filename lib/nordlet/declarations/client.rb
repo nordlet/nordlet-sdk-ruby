@@ -2655,6 +2655,121 @@ module Nordlet
         end
       end
 
+      # Calculates a Hungarian termination payroll settlement (Mt. 69-70. §, 77. §, 115-125. §, 136. § (3), 148-151. §):
+      # splits worked days and release-from-work-duties periods (felmentési idő) across calendar months and scheduled
+      # base-salary changes (e.g. a 1 January raise during a December-to-January notice period), adds the 6-month
+      # wage-supplement daily average, pro-rates unused annual leave for every open year and values it at the exit
+      # távolléti díj, computes statutory severance when applicable, and returns both a full tax preview on `payDate`
+      # (SZJA, TB, szocho or KIVA) and ready-to-pass `gross` + period-tagged `additions` (`periodFrom`/`periodTo`) for
+      # `payroll/runs/create` so the monthly 2608/2708 filing automatically splits 2608M-08 and 2608M-09-02 across
+      # insurance periods.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Declarations::Types::HuTerminationCalculateDeclarationsRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Declarations::Types::HuTerminationCalculateDeclarationsResponse]
+      def hu_termination_calculate(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/declarations/hu/termination/calculate",
+          body: Nordlet::Declarations::Types::HuTerminationCalculateDeclarationsRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Declarations::Types::HuTerminationCalculateDeclarationsResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # Builds the Hungarian statutory termination certificate pack (kilépő igazolások) from approved payroll runs and
+      # leave balances: the unified Foglalkoztatási igazolás (Flt. 36/A. §, including the prior four calendar quarters
+      # TB contribution base), NAV Adatlap (Szja tv. 46. § (5)), Szabadság elszámolás (Mt. 115-125. §), period-separated
+      # Járulékigazolás (Tbj.), and Letiltási / tartozásmentességi igazolás (Vht. 78. §). Pass `includeHtml: true` to
+      # also receive a print-ready UTF-8 HTML document.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Declarations::Types::HuTerminationCertificatesDeclarationsRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Declarations::Types::HuTerminationCertificatesDeclarationsResponse]
+      def hu_termination_certificates(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/declarations/hu/termination/certificates",
+          body: Nordlet::Declarations::Types::HuTerminationCertificatesDeclarationsRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Declarations::Types::HuTerminationCertificatesDeclarationsResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # Previews Hungarian KIVA (kisvállalati adó, Katv., 10% rate) figures for either a quarterly advance
+      # (`YYYY-Q1`..`YYYY-Q4`) or an annual settlement (`YYYY`) before generating the `26KIVA` ÁNYK XML via
+      # `declarations/calendar/submit`.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Declarations::Types::HuKivaPreviewDeclarationsRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Declarations::Types::HuKivaPreviewDeclarationsResponse]
+      def hu_kiva_preview(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/declarations/hu/kiva/preview",
+          body: Nordlet::Declarations::Types::HuKivaPreviewDeclarationsRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Declarations::Types::HuKivaPreviewDeclarationsResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
       # Build the Form CT1 of an accounting year as the ROS version 26 XML and the accompanying financial statements as
       # inline XBRL on the FRS 102 Irish Extension 2026 taxonomy Revenue accepts, both from the ledger, the recorded tax
       # adjustments, the annual accounts record and the officers, for upload through the company’s own ROS account. Says

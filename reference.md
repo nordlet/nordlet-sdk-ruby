@@ -26216,6 +26216,356 @@ client.declarations.es_verifactu_declaracion_responsable
 </dl>
 </details>
 
+<details><summary><code>client.declarations.<a href="/lib/nordlet/declarations/client.rb">hu_termination_calculate</a>(request) -> Nordlet::Declarations::Types::HuTerminationCalculateDeclarationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Calculates a Hungarian termination payroll settlement (Mt. 69-70. §, 77. §, 115-125. §, 136. § (3), 148-151. §): splits worked days and release-from-work-duties periods (felmentési idő) across calendar months and scheduled base-salary changes (e.g. a 1 January raise during a December-to-January notice period), adds the 6-month wage-supplement daily average, pro-rates unused annual leave for every open year and values it at the exit távolléti díj, computes statutory severance when applicable, and returns both a full tax preview on `payDate` (SZJA, TB, szocho or KIVA) and ready-to-pass `gross` + period-tagged `additions` (`periodFrom`/`periodTo`) for `payroll/runs/create` so the monthly 2608/2708 filing automatically splits 2608M-08 and 2608M-09-02 across insurance periods.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.declarations.hu_termination_calculate(
+  employee_id: "employeeId",
+  termination_date: "2026-07-01",
+  pay_date: "2026-07-01"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**employee_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**termination_type:** `Nordlet::Declarations::Types::HuTerminationCalculateDeclarationsRequestTerminationType` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**termination_date:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pay_date:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**notice_date:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**release_from:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**salary_changes:** `Internal::Types::Array[Nordlet::Declarations::Types::HuTerminationCalculateDeclarationsRequestSalaryChangesItem]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**children_under16:** `Integer` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**disabled_children:** `Integer` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**severance_months:** `Integer` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_worked_period:** `Internal::Types::Boolean` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Nordlet::Declarations::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.declarations.<a href="/lib/nordlet/declarations/client.rb">hu_termination_certificates</a>(request) -> Nordlet::Declarations::Types::HuTerminationCertificatesDeclarationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Builds the Hungarian statutory termination certificate pack (kilépő igazolások) from approved payroll runs and leave balances: the unified Foglalkoztatási igazolás (Flt. 36/A. §, including the prior four calendar quarters TB contribution base), NAV Adatlap (Szja tv. 46. § (5)), Szabadság elszámolás (Mt. 115-125. §), period-separated Járulékigazolás (Tbj.), and Letiltási / tartozásmentességi igazolás (Vht. 78. §). Pass `includeHtml: true` to also receive a print-ready UTF-8 HTML document.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.declarations.hu_termination_certificates(employee_id: "employeeId")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**employee_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**termination_date:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**termination_type:** `Nordlet::Declarations::Types::HuTerminationCertificatesDeclarationsRequestTerminationType` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tax_year:** `Integer` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**children_under16:** `Integer` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**disabled_children:** `Integer` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**paternity_leave_days:** `Integer` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parental_leave_days:** `Integer` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**unpaid_leave_over30days:** `Integer` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**garnishments:** `Internal::Types::Array[Nordlet::Declarations::Types::HuTerminationCertificatesDeclarationsRequestGarnishmentsItem]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_html:** `Internal::Types::Boolean` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Nordlet::Declarations::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.declarations.<a href="/lib/nordlet/declarations/client.rb">hu_kiva_preview</a>(request) -> Nordlet::Declarations::Types::HuKivaPreviewDeclarationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Previews Hungarian KIVA (kisvállalati adó, Katv., 10% rate) figures for either a quarterly advance (`YYYY-Q1`..`YYYY-Q4`) or an annual settlement (`YYYY`) before generating the `26KIVA` ÁNYK XML via `declarations/calendar/submit`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.declarations.hu_kiva_preview(period: "period")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**period:** `String` — Quarterly advance period (e.g. `2026-Q4`) or annual tax year (`2026`)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Nordlet::Declarations::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.declarations.<a href="/lib/nordlet/declarations/client.rb">ie_ct1generate</a>(request) -> Nordlet::Declarations::Types::IeCt1GenerateDeclarationsResponse</code></summary>
 <dl>
 <dd>
