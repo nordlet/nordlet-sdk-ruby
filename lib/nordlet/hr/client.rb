@@ -543,8 +543,47 @@ module Nordlet
         end
       end
 
-      # Records a sick-leave certificate of an employee. Answers 422 when `toDate` is before `fromDate`.
-      # `payroll/runs/create` warns when a certificate covers working days of a month that has no timesheet.
+      # Lists the typed incapacity and unpaid-absence categories supported for the active company country (e.g.
+      # employer-paid sick leave, state-paid sick benefit, work-accident sick benefit, maternity/childcare benefits,
+      # unpaid leave), with their localized labels, employer pay rate and national filing reporting code.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Hr::Types::IncapacityCertificatesTypesHrRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Hr::Types::IncapacityCertificatesTypesHrResponse]
+      def incapacity_certificates_types(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/hr/incapacity-certificates/types",
+          body: Nordlet::Hr::Types::IncapacityCertificatesTypesHrRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Hr::Types::IncapacityCertificatesTypesHrResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # Records a typed incapacity or absence certificate of an employee. Pass `type` from
+      # `hr/incapacity-certificates/types` so payroll, termination calculations, tax returns (such as HU 2608M-08 /
+      # 2708M-08 rows 526-538) and employment certificates classify it accurately; `reason` is an optional
+      # human-readable note. Answers 422 when `toDate` is before `fromDate` or `type` is not valid for the company
+      # country.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Hr::Types::IncapacityCertificatesCreateHrRequest]
@@ -578,7 +617,78 @@ module Nordlet
         end
       end
 
-      # Lists incapacity certificates; filterable by `employeeId` and `number`, sortable by `fromDate` and `number`.
+      # Updates an existing incapacity certificate (for example to set its `type` from
+      # `hr/incapacity-certificates/types` or adjust its dates). Answers 404 when not found and 422 when `toDate` is
+      # before `fromDate` or `type` is not valid for the company country.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Hr::Types::IncapacityCertificatesUpdateHrRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Hr::Types::IncapacityCertificatesUpdateHrResponse]
+      def incapacity_certificates_update(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/hr/incapacity-certificates/update",
+          body: Nordlet::Hr::Types::IncapacityCertificatesUpdateHrRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Hr::Types::IncapacityCertificatesUpdateHrResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # Deletes an incapacity certificate.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Hr::Types::IncapacityCertificatesDeleteHrRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Hr::Types::IncapacityCertificatesDeleteHrResponse]
+      def incapacity_certificates_delete(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/hr/incapacity-certificates/delete",
+          body: Nordlet::Hr::Types::IncapacityCertificatesDeleteHrRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Hr::Types::IncapacityCertificatesDeleteHrResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
+      # Lists incapacity certificates; filterable by `employeeId`, `number` and `type`, sortable by `fromDate` and
+      # `number`.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Hr::Types::IncapacityCertificatesListHrRequest]

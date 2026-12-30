@@ -684,11 +684,11 @@ module Nordlet
       # creation. Refused with 422 when, with the stored values, the company would have both `fiscalYearEndDay` and
       # `fiscalYearWeekday`, or `fiscalYearWeekday` without `fiscalYearWeekRule`. `identifiers` replaces the stored set;
       # an entry that is not an identifier of a company in the company's country or does not have its format is refused
-      # with 422. An API key changes the company named in the `x-nordlet-company` header, needs the `account:write`
+      # with 422. An API key changes the company named in the `x-nordlet-company` header, needs the `account:admin`
       # scope and the owner or admin role there, and may send only `code`, `vatCode`, `smeExemptionNumber`,
-      # `identifiers`, `legalForm`, `registryName`, `incorporatedOn`, `shareCapital`, `address`, `email`, `phone`,
-      # `accountsKeptBy`, `bookkeeperName`, `auditorName`, `auditorRegistrationNumber`, `auditRequired`; any other field
-      # is refused with 403.
+      # `identifiers`, `filingOptions`, `legalForm`, `registryName`, `incorporatedOn`, `shareCapital`, `address`,
+      # `email`, `phone`, `accountsKeptBy`, `bookkeeperName`, `auditorName`, `auditorRegistrationNumber`,
+      # `auditRequired`; any other field is refused with 403.
       #
       # @param request_options [Hash]
       # @param params [Nordlet::Account::Types::CompaniesUpdateAccountRequest]

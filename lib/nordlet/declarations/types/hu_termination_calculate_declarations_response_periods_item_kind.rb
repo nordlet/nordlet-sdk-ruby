@@ -7,6 +7,7 @@ module Nordlet
         extend Nordlet::Internal::Types::Enum
 
         WORKED = "worked"
+        SICK_EMPLOYER = "sick_employer"
         RELEASE = "release"
       end
     end
