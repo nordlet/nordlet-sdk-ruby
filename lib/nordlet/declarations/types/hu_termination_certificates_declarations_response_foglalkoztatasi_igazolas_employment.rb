@@ -6,6 +6,10 @@ module Nordlet
       class HuTerminationCertificatesDeclarationsResponseFoglalkoztatasiIgazolasEmployment < Internal::Types::Model
         field :contract_no, -> { String }, optional: false, nullable: true, api_name: "contractNo"
 
+        field :contract_type, -> { Nordlet::Declarations::Types::HuTerminationCertificatesDeclarationsResponseFoglalkoztatasiIgazolasEmploymentContractType }, optional: false, nullable: true, api_name: "contractType"
+
+        field :employment_type_label, -> { String }, optional: false, nullable: false, api_name: "employmentTypeLabel"
+
         field :employment_code, -> { String }, optional: false, nullable: false, api_name: "employmentCode"
 
         field :position_title, -> { String }, optional: false, nullable: true, api_name: "positionTitle"

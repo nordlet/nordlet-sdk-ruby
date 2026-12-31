@@ -348,6 +348,46 @@ module Nordlet
         end
       end
 
+      # Renders detailed PDF payslips (bérlap / bérjegyzék) for a payroll run: either for a single employee
+      # (`employeeId`) or combined into one multi-page PDF for the entire company (omit `employeeId`). Works on both
+      # `draft` (pre-approval review without posting to accounting, clearly marked as DRAFT) and `approved` runs. When a
+      # line includes multi-month `periodFrom`/`periodTo` additions (such as a cross-year termination settlement paid in
+      # one run), each payslip automatically displays the per-period breakdown (gross, income tax, employee
+      # contributions, employer taxes, and net pay per month) alongside combined totals. Returns base64-encoded PDF in
+      # `data` plus structured `pages[].periodBreakdowns`.
+      #
+      # @param request_options [Hash]
+      # @param params [Nordlet::Payroll::Types::RunsPayslipPdfPayrollRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @return [Nordlet::Payroll::Types::RunsPayslipPdfPayrollResponse]
+      def runs_payslip_pdf(request_options: {}, **params)
+        params = Nordlet::Internal::Types::Utils.normalize_keys(params)
+        request = Nordlet::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/payroll/runs/payslip-pdf",
+          body: Nordlet::Payroll::Types::RunsPayslipPdfPayrollRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Nordlet::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          Nordlet::Payroll::Types::RunsPayslipPdfPayrollResponse.load(response.body)
+        else
+          error_class = Nordlet::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code)
+        end
+      end
+
       # Lists payroll runs without their lines; filterable by `status`, `year`, `month`, `frequency` and `taxYear`,
       # sortable by `createdAt`, `year`, `month`, `period` (the year, then the month), `periodStart`, `status`,
       # `grossTotal`, `incomeTaxTotal`, `contributions` (the employee plus the employer contributions) and `netTotal`.

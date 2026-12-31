@@ -24,6 +24,8 @@ module Nordlet
 
         field :letiltasi_igazolas, -> { Nordlet::Declarations::Types::HuTerminationCertificatesDeclarationsResponseLetiltasiIgazolas }, optional: false, nullable: false, api_name: "letiltasiIgazolas"
 
+        field :tartasi_kotelezettseg_adatlap, -> { Nordlet::Declarations::Types::HuTerminationCertificatesDeclarationsResponseTartasiKotelezettsegAdatlap }, optional: false, nullable: false, api_name: "tartasiKotelezettsegAdatlap"
+
         field :html, -> { String }, optional: true, nullable: false
 
         field :warnings, -> { Internal::Types::Array[String] }, optional: false, nullable: false
